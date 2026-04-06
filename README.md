@@ -1,1 +1,1 @@
-# Lab 1 - Centraliserad sakerhetsovervakning
+# Lab 1 — Centraliserad säkerhetsövervakning
