@@ -1,0 +1,3 @@
+# Placeholder for lab-specific compose notes or overrides.
+# The official Wazuh deployment in the lab instructions uses the
+# upstream wazuh-docker/single-node compose files.
