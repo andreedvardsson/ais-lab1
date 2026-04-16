@@ -26,7 +26,7 @@ Detta repo innehåller min lösning för individuell labb 1 i kursen Nätverks-,
 
 ## Status
 - Del 1: klar
-- Del 2: ej påbörjad
+- Del 2: pågår, steg 6-8 klara
 - Del 3: ej påbörjad
 - Del 4: ej påbörjad
 
@@ -105,7 +105,33 @@ Efter installationen enrollades agenten mot managern och verifierades som `activ
 - Standardregler dokumenterades för att förstå hur Wazuhs inbyggda detektion fungerar innan egna regler skapas
 
 ### Steg 5 - Egna regler och FIM
-- Ej påbörjat
+- Tre egna SSH-regler för brute force och misstänkt kompromiss lades in i `local_rules.xml`
+- FIM-konfiguration togs fram för kritiska filer, `apache2`, `crontab` och en separat testfil
+- Active response med `firewall-drop` förbereddes i manager-konfigurationen
+- Dashboard-visualisering återstår att bygga i Wazuh UI
+
+## Del 2 - Regelbaserad detektion
+Del 2 bygger vidare pa Wazuh-installationen fran Del 1. Fokus ligger pa att skapa egna regler, aktivera FIM och forbereda automatisk respons sa att Wazuh inte bara samlar loggar utan ocksa reagerar pa misstankt beteende.
+
+### Vad jag gjorde i Del 2
+- Jag skapade tre egna SSH-regler i `local_rules.xml` for brute force, lyckad inloggning efter brute force och inloggning fran extern IP.
+- Jag uppdaterade agentens `syscheck`-konfiguration for FIM pa kritiska filer och lade till en separat testfil: `/etc/labb1-fim-test.conf`.
+- Jag lade in `active-response` med `firewall-drop` i manager-konfigurationen for regel `100001` och for alerts med `level 12`.
+
+### Verifierat i Del 2
+- Regel `100001` verifierades i `wazuh-logtest` efter fem misslyckade SSH-forsok fran samma IP.
+- Regel `100002` verifierades i `wazuh-logtest` med en lyckad SSH-inloggning efter tidigare brute force-forsok.
+- Regel `100003` verifierades i `wazuh-logtest` med en separat lyckad SSH-inloggning fran en annan extern IP.
+- FIM verifierades med en riktig alert i `alerts.json` for filen `/etc/labb1-fim-test.conf`.
+- Manager-konfigurationen laddar `active-response`-blocken vid containerstart.
+
+### Viktig anteckning
+Min WSL-miljo har inte `openssh-server` installerad an, sa den skarpa SSH-testningen mot `localhost` ar inte genomford an. Själva reglerna ar dock verifierade med `wazuh-logtest`, vilket visar att regelmatchningen fungerar innan jag gor live-test med Hydra senare i labben.
+
+### Steg 9 - Dashboard-visualiseringar
+I Wazuh Dashboard skapades en egen dashboard med namnet `Labb1 - Säkerhetsöversikt`. Dashboarden innehåller ett linjediagram över antal säkerhetshändelser per timme, ett cirkeldiagram över fördelning av händelser per regelgrupp, en heatmap över händelser per timme och regelkategori samt en tabell för topp 10 käll-IP-adresser med högst antal larm.
+
+![Skärmdump av dashboarden Labb1 - Säkerhetsöversikt](screenshots/lab1%20dashboard.png)
 
 ### Steg 6 - AI-detektering och incidentrespons
 - Ej påbörjat
