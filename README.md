@@ -27,7 +27,8 @@ Detta repo innehåller min lösning för individuell labb 1 i kursen Nätverks-,
 ## Status
 - Steg 1-5: klara
 - Steg 6-9: klara
-- Steg 10 och framåt: ej påbörjade
+- Steg 10: testad och dokumenterad
+- Steg 11 och framåt: ej påbörjade
 
 ## Flöde
 Labben bygger på följande övervakningskedja:
@@ -98,11 +99,39 @@ I Wazuh Dashboard skapades en egen dashboard med namnet `Labb1 - Säkerhetsöver
 
 ![Skärmdump av dashboarden Labb1 - Säkerhetsöversikt](screenshots/lab1%20dashboard.png)
 
-### Viktig anteckning för steg 6-8
-Min WSL-miljo har inte `openssh-server` installerad an, sa den skarpa SSH-testningen mot `localhost` ar inte genomford an. Själva reglerna ar dock verifierade med `wazuh-logtest`, vilket visar att regelmatchningen fungerar innan jag gor live-test med Hydra senare i labben.
+### Steg 10 - Test med simulerade attacker
+Tre tester genomfördes för att verifiera regler, FIM och loggflöde i miljön.
 
-### Steg 10 och framåt
-- Ej påbörjat
+- `Hydra` användes mot `ssh://localhost` med en enkel ordlista. Testet gav flera riktiga misslyckade SSH-inloggningar i Ubuntu. Efter att `/var/log/auth.log` lades till som `localfile` i agentens `ossec.conf` började dessa händelser även nå Wazuh.
+- `nmap -sS -sV localhost` krävde `sudo`, vilket först gav ett fel. När scanningen sedan kördes med rätt behörighet blev den långsam i WSL-miljön och gav inget användbart Wazuh-larm under testfönstret.
+- FIM-testet genomfördes genom att ändra `/etc/ssh/sshd_config`. Detta gav riktiga Wazuh-alerts med regel `550` (`Integrity checksum changed`), vilket visar att FIM fungerade som förväntat.
+
+Resultat från testerna:
+- FIM fungerade och gav tydliga alerts i Wazuh.
+- Hydra fungerade som attacksimulering och skapade både standardalerts och en egen custom alert i Wazuh.
+- Standardregel `5760` utlöstes för `sshd: authentication failed`.
+- Egen regel `100001` utlöstes efter fem misslyckade försök från samma käll-IP och markerade brute force-försöket korrekt.
+
+Viktig justering under testet:
+- Den ursprungliga custom regeln `100001` pekade på standardregel `5710`, men de faktiska Ubuntu/WSL-loggarna matchade i denna miljö standardregel `5760`.
+- Regeln uppdaterades därför till att korrelera på `5760`, vilket gjorde att brute force-detektionen fungerade live.
+
+Sammanfattning av Steg 10:
+- Attacksimuleringen visade att FIM-delen fungerar korrekt.
+- SSH brute force kunde reproduceras live och fångades av både Wazuhs standardregel och en egen custom regel.
+- Testet visade också att loggkälla och rätt standardregel-ID är avgörande för att custom regler ska fungera i praktiken.
+
+Dokumentation av resultat:
+Tre tester genomfördes i labbmiljön: SSH brute force med Hydra, portskanning med Nmap och filändring för FIM. SSH brute force-testet gav flera misslyckade inloggningsförsök mot `localhost`. Efter att `/var/log/auth.log` lades till som `localfile` i agentens `ossec.conf` började dessa händelser nå Wazuh. Då utlöstes både standardregel `5760` (`sshd: authentication failed`) och den egna regeln `100001`, som identifierade attacken som en brute force-attack efter fem misslyckade försök från samma käll-IP. FIM-testet fungerade också och gav alert `550` (`Integrity checksum changed`) för ändringen i `/etc/ssh/sshd_config`.
+
+Tidsmässigt kom SSH-relaterade alerts in inom några sekunder efter att Hydra kördes, och brute force-alerten kom när fem misslyckade försök hade registrerats inom regelns tidsfönster. FIM-alerten kom snabbt efter filändringen. Nmap-testet genomfördes men gav inget tydligt användbart Wazuh-larm under testfönstret.
+
+Det som inte fångades i detta steg var:
+- den första SSH-körningen innan `auth.log` var inkopplad i agenten
+- någon tydlig alert för `nmap`-skanningen
+- reglerna `100002` och `100003`, eftersom ingen lyckad SSH-inloggning eller GeoIP-baserad situation testades live
+
+![Skärmdump av brute force-detektering i Wazuh](screenshots/bruteforce.png)
 
 ## Inlämningsunderlag
 - GitHub-repo
