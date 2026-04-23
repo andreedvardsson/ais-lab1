@@ -28,7 +28,8 @@ Detta repo innehåller min lösning för individuell labb 1 i kursen Nätverks-,
 - Steg 1-5: klara
 - Steg 6-9: klara
 - Steg 10: testad och dokumenterad
-- Steg 11 och framåt: ej påbörjade
+- Steg 11-15: klara och verifierade
+- Steg 16 och framåt: återstår
 
 ## Flöde
 Labben bygger på följande övervakningskedja:
