@@ -1,3 +1,32 @@
-<group name="local,lab1,">
-  <!-- Add custom Wazuh rules here during the lab. -->
+<!-- Egna Wazuh-regler för Del 2 -->
+<group name="local,sshd,">
+  <!-- Detektera 5 misslyckade SSH-inloggningar inom 2 minuter -->
+  <rule id="100001" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_source_ip />
+    <description>SSH brute force-attack detekterad (5+ misslyckade försok)</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <!-- Korrelationsregel: lyckad inloggning efter tidigare brute force -->
+  <rule id="100002" level="12" timeframe="300">
+    <if_sid>5715</if_sid>
+    <if_matched_sid>100001</if_matched_sid>
+    <same_source_ip />
+    <description>Lyckad SSH-inloggning efter flera misslyckade forsok - mojlig kompromiss</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_success,</group>
+  </rule>
+
+  <!-- Enkel platsmarkor tills GeoIP ar aktiverat -->
+  <rule id="100003" level="8">
+    <if_sid>5715</if_sid>
+    <description>SSH-inloggning fran extern IP - kontrollera kalla</description>
+    <group>authentication_success,</group>
+  </rule>
 </group>
