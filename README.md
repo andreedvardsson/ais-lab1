@@ -192,6 +192,8 @@ Verifiering:
 - Regel `100010` utlöstes för kritiska AI-larm.
 - Regel `100011` utlöstes för högt AI-larm.
 
+![AI-larm i Wazuh Dashboard](screenshots/ai-anomaly-alerts.png)
+
 ### Steg 15 - Jämförelse av regelbaserad och AI-stödd detektion
 En jämförelsefil skapades i `ai-detection/detection_comparison.json`.
 
