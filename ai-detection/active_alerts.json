@@ -1,0 +1,74 @@
+[
+  {
+    "timestamp": "2026-04-18 22:00:00+00:00",
+    "severity": "medium",
+    "detected_at": "2026-04-23T15:11:02.033981",
+    "details": {
+      "event_count": 2,
+      "avg_severity": 5.0,
+      "unique_ips": 1,
+      "anomaly_score": -0.1405,
+      "zscore": 0.29
+    }
+  },
+  {
+    "timestamp": "2026-04-21 05:00:00+00:00",
+    "severity": "medium",
+    "detected_at": "2026-04-23T15:11:02.036138",
+    "details": {
+      "event_count": 1,
+      "avg_severity": 3.0,
+      "unique_ips": 1,
+      "anomaly_score": -0.1923,
+      "zscore": -0.01
+    }
+  },
+  {
+    "timestamp": "2026-04-21 06:00:00+00:00",
+    "severity": "critical",
+    "detected_at": "2026-04-23T15:11:02.036364",
+    "details": {
+      "event_count": 37,
+      "avg_severity": 3.38,
+      "unique_ips": 1,
+      "anomaly_score": -0.2874,
+      "zscore": 10.95
+    }
+  },
+  {
+    "timestamp": "2026-04-21 07:00:00+00:00",
+    "severity": "medium",
+    "detected_at": "2026-04-23T15:11:02.036587",
+    "details": {
+      "event_count": 1,
+      "avg_severity": 3.0,
+      "unique_ips": 1,
+      "anomaly_score": -0.1901,
+      "zscore": -0.01
+    }
+  },
+  {
+    "timestamp": "2026-04-21 08:00:00+00:00",
+    "severity": "critical",
+    "detected_at": "2026-04-23T15:11:02.036811",
+    "details": {
+      "event_count": 19,
+      "avg_severity": 4.47,
+      "unique_ips": 1,
+      "anomaly_score": -0.2316,
+      "zscore": 5.47
+    }
+  },
+  {
+    "timestamp": "2026-04-23 04:00:00+00:00",
+    "severity": "high",
+    "detected_at": "2026-04-23T15:11:02.038660",
+    "details": {
+      "event_count": 7,
+      "avg_severity": 3.57,
+      "unique_ips": 1,
+      "anomaly_score": -0.2166,
+      "zscore": 1.82
+    }
+  }
+]

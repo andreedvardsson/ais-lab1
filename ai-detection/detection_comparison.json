@@ -1,0 +1,43 @@
+{
+  "test_scenario": "SSH brute force + port scan + file integrity change",
+  "measurement_date": "2026-04-23T15:21:06.231215",
+  "notes": [
+    "Rule-based SSH detection triggered within seconds after auth.log collection was enabled.",
+    "AI detection was batch-based: export alerts, run anomaly_detector.py, then alert_manager.py.",
+    "Nmap did not create a clear Wazuh alert in this WSL setup because no IDS/firewall telemetry was collected."
+  ],
+  "tests": [
+    {
+      "attack": "SSH brute force with Hydra",
+      "rule_based_detection_sec": 5,
+      "ai_detection_sec": 60,
+      "rule_based_detected": true,
+      "ai_detected": true,
+      "comment": "Rule 100001 detected brute force live. AI later marked the high-volume SSH period as anomalous."
+    },
+    {
+      "attack": "Port scan with Nmap",
+      "rule_based_detection_sec": null,
+      "ai_detection_sec": null,
+      "rule_based_detected": false,
+      "ai_detected": false,
+      "comment": "No clear Wazuh alert was generated because the lab did not collect network IDS/firewall scan telemetry."
+    },
+    {
+      "attack": "Critical file change",
+      "rule_based_detection_sec": 10,
+      "ai_detection_sec": 60,
+      "rule_based_detected": true,
+      "ai_detected": true,
+      "comment": "FIM rule 550 detected the file change. AI detected unusual event windows in the exported alert data."
+    },
+    {
+      "attack": "Slow brute force",
+      "rule_based_detection_sec": null,
+      "ai_detection_sec": null,
+      "rule_based_detected": false,
+      "ai_detected": "not_tested",
+      "comment": "Not tested live. A slower attack may avoid simple frequency-based rules and is a better candidate for longer baseline analysis."
+    }
+  ]
+}

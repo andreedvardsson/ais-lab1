@@ -30,3 +30,21 @@
     <group>authentication_success,</group>
   </rule>
 </group>
+
+<group name="local,ai_detection,">
+  <rule id="100010" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="ai_detector">true</field>
+    <field name="severity">critical</field>
+    <description>AI-anomalidetektering: Kritisk avvikelse identifierad</description>
+    <group>ai_detection,anomaly_detection,</group>
+  </rule>
+
+  <rule id="100011" level="8">
+    <decoded_as>json</decoded_as>
+    <field name="ai_detector">true</field>
+    <field name="severity">high</field>
+    <description>AI-anomalidetektering: Hög avvikelse identifierad</description>
+    <group>ai_detection,anomaly_detection,</group>
+  </rule>
+</group>

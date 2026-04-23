@@ -1,0 +1,27 @@
+============================================================
+  ANOMALY DETECTION REPORT
+============================================================
+
+Analysed period: 2026-04-16 14:00:00+00:00 - 2026-04-23 12:00:00+00:00
+Time windows analysed: 167
+
+--- Isolation Forest ---
+Anomalies detected: 11
+
+--- Statistical baseline (z-score) ---
+Anomalies detected: 2
+
+--- Detailed anomaly data ---
+  2026-04-17 00:00:00+00:00: 3 events, average severity 7.0, 1 unique IPs, score -0.057
+  2026-04-18 00:00:00+00:00: 3 events, average severity 7.0, 1 unique IPs, score -0.057
+  2026-04-18 22:00:00+00:00: 2 events, average severity 5.0, 1 unique IPs, score -0.140
+  2026-04-19 00:00:00+00:00: 3 events, average severity 7.0, 1 unique IPs, score -0.057
+  2026-04-20 00:00:00+00:00: 3 events, average severity 7.0, 1 unique IPs, score -0.057
+  2026-04-21 00:00:00+00:00: 3 events, average severity 7.0, 1 unique IPs, score -0.057
+  2026-04-21 05:00:00+00:00: 1 events, average severity 3.0, 1 unique IPs, score -0.192
+  2026-04-21 06:00:00+00:00: 37 events, average severity 3.4, 1 unique IPs, score -0.287
+  2026-04-21 07:00:00+00:00: 1 events, average severity 3.0, 1 unique IPs, score -0.190
+  2026-04-21 08:00:00+00:00: 19 events, average severity 4.5, 1 unique IPs, score -0.232
+  2026-04-23 04:00:00+00:00: 7 events, average severity 3.6, 1 unique IPs, score -0.217
+
+============================================================

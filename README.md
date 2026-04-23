@@ -133,6 +133,79 @@ Det som inte fångades i detta steg var:
 
 ![Skärmdump av brute force-detektering i Wazuh](screenshots/bruteforce.png)
 
+### Steg 11 - Export av baslinjedata
+Larmdata exporterades från Wazuh Indexer/OpenSearch till `ai-detection/baseline_alerts.json`.
+Exporten omfattade de senaste 7 dagarna och innehöll fält som tidsstämpel, regel-ID,
+severity, agentnamn, käll-IP, destinationsport och regelgrupper.
+
+Resultat:
+- 173 händelser exporterades från Wazuh.
+- Exportfilen används som baslinjedata för AI-stödd anomalidetektering.
+
+### Steg 12 - AI-stödd anomalidetektering
+Skriptet `scripts/anomaly_detector.py` byggdes för att läsa exporterade Wazuh-larm,
+extrahera tidsbaserade features och köra `IsolationForest` för anomalidetektering.
+
+Features som används:
+- antal events per tidsfönster
+- antal unika regler
+- genomsnittlig och maximal severity
+- antal unika käll-IP:n
+- antal unika destinationsportar
+- tid på dygnet
+- z-score för eventvolym
+
+Resultat:
+- 167 tidsfönster analyserades.
+- Isolation Forest hittade 11 anomalier.
+- Statistisk z-score-baslinje hittade 2 anomalier.
+- Resultat sparades i `ai-detection/anomaly_results.csv` och `ai-detection/anomaly_report.txt`.
+
+### Steg 13 - Tröskelbaserad larmning
+Skriptet `scripts/alert_manager.py` byggdes för att läsa resultatet från anomalidetektorn
+och omvandla anomalipoäng till prioriterade larm.
+
+Larmnivåer:
+- `critical`
+- `high`
+- `medium`
+
+Resultat:
+- 6 AI-larm genererades.
+- 2 larm klassades som `critical`.
+- 1 larm klassades som `high`.
+- 3 larm klassades som `medium`.
+- Larmen sparades i `ai-detection/active_alerts.json`.
+
+### Steg 14 - Integration av AI-larm med Wazuh
+AI-larmen skrevs till `/var/log/ai-anomaly-detector.log` med hjälp av
+`scripts/write_ai_alerts_to_log.py`. Agenten konfigurerades att läsa loggfilen som JSON
+och skicka händelserna vidare till Wazuh.
+
+Två egna regler lades till för AI-larm:
+- `100010` - kritisk AI-anomali
+- `100011` - hög AI-anomali
+
+Verifiering:
+- `wazuh-logtest` bekräftade att ett kritiskt AI-larm matchade regel `100010`.
+- Wazuh genererade riktiga alerts från `/var/log/ai-anomaly-detector.log`.
+- Regel `100010` utlöstes för kritiska AI-larm.
+- Regel `100011` utlöstes för högt AI-larm.
+
+### Steg 15 - Jämförelse av regelbaserad och AI-stödd detektion
+En jämförelsefil skapades i `ai-detection/detection_comparison.json`.
+
+Sammanfattning:
+- SSH brute force fångades snabbt av regelbaserad detektion via regel `100001`.
+- AI-detektionen fungerade som batchanalys efter export av Wazuh-data.
+- FIM fångades direkt av Wazuh och syntes även i den exporterade datan.
+- Nmap gav inget tydligt Wazuh-larm i denna WSL-miljö eftersom ingen IDS- eller brandväggstelemetri samlades in.
+
+Slutsats:
+Regelbaserad detektion var snabbast för kända beteenden som SSH brute force och FIM.
+AI-detektionen var bättre som stöd för att hitta avvikande tidsperioder i efterhand,
+särskilt perioder med ovanligt hög eventvolym.
+
 ## Inlämningsunderlag
 - GitHub-repo
 - README som loggbok
