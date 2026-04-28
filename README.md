@@ -11,6 +11,18 @@ Detta repo innehåller min lösning för individuell labb 1 i kursen Nätverks-,
 - Bygga en enkel AI-stödd anomalidetektering i Python
 - Dokumentera arkitektur, testresultat och incidentrespons
 
+## Koppling till lärandemål
+- `LM3` - Container- och supply-chain-risker hanteras genom att Wazuh körs i
+  Docker, versionen dokumenteras, deploymenten baseras på officiellt Wazuh-repo
+  och labben begränsas till en isolerad lokal miljö.
+- `LM5` - Centraliserad säkerhetsövervakning visas genom flödet agent, manager,
+  indexer och dashboard.
+- `LM6` - Hotjakt med AI-stöd visas genom export av Wazuh-alerts, Isolation
+  Forest-baserad anomalidetektering och prioriterade AI-larm.
+- `LM10` - Automatiserad incidentrespons är påbörjad genom Wazuh active response
+  med `firewall-drop`. Den kompletta responsplaybooken och helhetstestet hör
+  till Del 4 / Steg 16-19.
+
 ## Miljö
 - Plattform: WSL2 / Ubuntu 24.04.4 LTS
 - Docker: Docker Desktop via WSL-integration
@@ -29,7 +41,7 @@ Detta repo innehåller min lösning för individuell labb 1 i kursen Nätverks-,
 - Steg 6-9: klara
 - Steg 10: testad och dokumenterad
 - Steg 11-15: klara och verifierade
-- Steg 16 och framåt: återstår
+- Del 4 / Steg 16-19: ska göras senare
 
 ## Flöde
 Labben bygger på följande övervakningskedja:

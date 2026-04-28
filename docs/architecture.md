@@ -77,4 +77,7 @@ nätverksbehörigheter eftersom Wazuh Manager kör i container.
 ## Begränsningar
 - Nmap gav inget tydligt larm eftersom labben saknar IDS- eller brandväggsloggar.
 - AI-detektionen körs som batchanalys, inte realtid.
-- Del 4 med full responsplaybook återstår.
+- Active response är konfigurerad och dokumenterad, men faktisk blockering i
+  WSL/Docker-miljön kan kräva extra nätverksbehörigheter.
+- Del 4 med utökade active response-regler, responsplaybook, helhetstest och
+  komplett övervakningsarkitektur ska göras senare.
