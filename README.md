@@ -262,6 +262,8 @@ Nya VG-regler:
 
 Mätdata finns i `ai-detection/vg_detection_comparison.json`.
 
+![VG-larm för near-real-time AI och multi-source-korrelation](screenshots/vg-ai-correlation-alerts.png)
+
 ### Steg 16 - Utökad active response
 Active response utökades med en egen Wazuh 4.x-kompatibel playbook:
 `scripts/response_playbook.py`. Skriptet registreras som
