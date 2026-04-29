@@ -328,4 +328,5 @@ och en tabell över automatiserade responsåtgärder.
 - README som loggbok
 - Dashboard-skärmdump
 - Arkitekturdokumentation
+- Reflektionstext i `docs/reflection.md`
 - Python-skript och testresultat
