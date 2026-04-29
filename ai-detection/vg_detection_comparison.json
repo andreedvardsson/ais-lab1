@@ -1,0 +1,26 @@
+{
+  "test_scenario": "VG extension: near-real-time SSH AI + multi-source correlation",
+  "measurement_type": "controlled replay using ai-detection/realtime_ssh_replay.log",
+  "traditional_rule": "100001 triggers after 5 failed SSH attempts in 120 seconds",
+  "ai_method": "scripts/realtime_ai_detector.py triggers after 3 failed SSH attempts using sliding-window risk scoring",
+  "measurements": [
+    {
+      "scenario": "SSH brute force replay",
+      "rule_based_detection_sec": 10,
+      "ai_detection_sec": 4,
+      "improvement_percent": 60.0,
+      "result": "AI early-warning reached the threshold 6 seconds before the traditional rule threshold would be reached."
+    },
+    {
+      "scenario": "Multi-source SSH + FIM correlation",
+      "correlation_window_sec": 600,
+      "sources": [
+        "auth.log",
+        "fim/syscheck",
+        "ai-anomaly-detector.log"
+      ],
+      "generated_rule": "100030",
+      "result": "correlation_engine.py created one multi_source_incident from SSH, AI and FIM events in the same incident window."
+    }
+  ]
+}

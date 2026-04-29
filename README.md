@@ -239,6 +239,29 @@ Regelbaserad detektion var snabbast för kända beteenden som SSH brute force oc
 AI-detektionen var bättre som stöd för att hitta avvikande tidsperioder i efterhand,
 särskilt perioder med ovanligt hög eventvolym.
 
+### VG-tillägg - Near-real-time AI och korrelation
+För att testa VG-kravet om förbättrad detektionstid byggdes även
+`scripts/realtime_ai_detector.py`. Det skriptet läser SSH-fel från `auth.log` eller
+ett replay-underlag, håller ett glidande tidsfönster per käll-IP och skapar ett
+AI-larm redan efter 3 misslyckade SSH-försök. Den traditionella regeln `100001`
+kräver 5 misslyckade försök inom 120 sekunder.
+
+I ett kontrollerat replay-test med `ai-detection/realtime_ssh_replay.log`
+triggade AI-varningen efter 4 sekunder, medan den traditionella regeltröskeln
+nåddes efter 10 sekunder. Det ger 60 procent förbättrad detektionstid:
+`(10 - 4) / 10 * 100 = 60`.
+
+VG-tillägget innehåller också `scripts/correlation_engine.py`, som korrelerar
+SSH-/AI-larm med FIM-händelser inom samma incidentfönster. En korrelerad incident
+skrivs som JSON med `correlation_type=multi_source_incident` och matchar regel
+`100030` i Wazuh.
+
+Nya VG-regler:
+- `100012` - near-real-time AI-varning för SSH brute force
+- `100030` - multi-source-korrelation mellan SSH/AI och FIM
+
+Mätdata finns i `ai-detection/vg_detection_comparison.json`.
+
 ### Steg 16 - Utökad active response
 Active response utökades med en egen Wazuh 4.x-kompatibel playbook:
 `scripts/response_playbook.py`. Skriptet registreras som
@@ -252,6 +275,8 @@ Responsåtgärder:
 - Regel `100010` triggar `custom-block` och kritisk AI-incident med krav på
   mänsklig granskning.
 - Regel `100011` triggar hög AI-undersökning och rapportering.
+- Regel `100012` triggar respons vid near-real-time AI-varning.
+- Regel `100030` triggar respons vid korrelerad multi-source-incident.
 - Regel `100020` gör playbook-loggen sökbar som alert i Wazuh Dashboard.
 
 Konfigurationen dokumenteras i `configs/manager-active-response-snippet.xml` och

@@ -1,0 +1,22 @@
+[
+  {
+    "ai_detector": true,
+    "correlation_type": "multi_source_incident",
+    "severity": "critical",
+    "srcip": "192.0.2.44",
+    "window_seconds": 600,
+    "source_rules": [
+      "100001",
+      "100012",
+      "550"
+    ],
+    "sources": [
+      "auth.log",
+      "fim/syscheck",
+      "ai-anomaly-detector.log"
+    ],
+    "first_seen": "2026-04-29T12:00:04+00:00",
+    "last_seen": "2026-04-29T12:02:00+00:00",
+    "message": "Multi-source correlation: SSH anomaly and FIM activity in same incident window"
+  }
+]

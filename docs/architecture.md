@@ -40,6 +40,10 @@ Wazuh Indexer -> baseline_alerts.json -> anomaly_detector.py
               -> alert_manager.py -> active_alerts.json
               -> /var/log/ai-anomaly-detector.log -> Wazuh Agent
 
+VG near-real-time:
+auth.log -> realtime_ai_detector.py -> /var/log/ai-anomaly-detector.log
+auth/FIM/AI alerts -> correlation_engine.py -> multi_source_incident -> Wazuh Agent
+
 Responsflöde:
 Wazuh Alert -> Active Response -> response_playbook.py
             -> lab1-response-playbook.jsonl -> active-responses.log
@@ -79,7 +83,9 @@ Källa -> Agent -> Manager -> Indexer -> Dashboard
 | 100003 | Egen | Lyckad SSH-inloggning från extern IP, platsmarkör utan GeoIP | T1078 |
 | 100010 | Egen | Kritisk AI-anomali från `/var/log/ai-anomaly-detector.log` | TA0009 |
 | 100011 | Egen | Hög AI-anomali från `/var/log/ai-anomaly-detector.log` | TA0009 |
+| 100012 | Egen | Near-real-time AI-varning för SSH brute force efter 3 försök | T1110 |
 | 100020 | Egen | Active response-playbook kördes och skrev loggrad | T1531 |
+| 100030 | Egen | Korrelationslarm: SSH/AI och FIM inom samma incidentfönster | T1110, T1565 |
 
 ## Incidentrespons
 Active response är konfigurerad med `firewall-drop` för regel `100001` och för
@@ -96,6 +102,8 @@ nätverksbehörigheter eftersom Wazuh Manager kör i container.
 | Regel `100010` | `custom-block` | 3600 sekunder | Automatisk blockering vid kritisk AI-anomali med käll-IP |
 | Regel `100010` | `lab1-response-playbook` | Ingen block-timeout | Skapa kritisk AI-incident och kräva manuell granskning |
 | Regel `100011` | `lab1-response-playbook` | Ingen block-timeout | Skapa AI-undersökning för hög anomali |
+| Regel `100012` | `custom-block` + playbook | 3600 sekunder | Agera tidigare än traditionell SSH-regel vid AI-varning |
+| Regel `100030` | `custom-block` + playbook | 3600 sekunder | Eskalera korrelerad incident från flera datakällor |
 | Nivå `12+` | `firewall-drop` | 1800 sekunder | Generisk containment för kritiska larm med käll-IP |
 
 ## Begränsningar
@@ -106,3 +114,13 @@ nätverksbehörigheter eftersom Wazuh Manager kör i container.
 - Vissa AI-larm saknar käll-IP och kan därför bara rapporteras, inte blockeras.
 - Full host-blockering verifierades inte live; responslogiken verifierades med
   kontrollerade Wazuh 4.x active response-payloads.
+
+## VG-tillägg
+Near-real-time AI-detektionen kompletterar batchanalysen. Den traditionella
+SSH-regeln `100001` larmar efter 5 misslyckade försök inom 120 sekunder, medan
+`realtime_ai_detector.py` ger en tidig varning efter 3 försök i samma fönster.
+I replay-testet gav det 60 procent kortare detektionstid.
+
+Korrelationsmotorn `correlation_engine.py` använder flera datakällor:
+`auth.log`/SSH-alerts, FIM/syscheck och AI-larm. Om SSH/AI och FIM sker inom
+samma tidsfönster skapas ett `multi_source_incident` som fångas av regel `100030`.

@@ -47,6 +47,30 @@
     <description>AI-anomalidetektering: Hög avvikelse identifierad</description>
     <group>ai_detection,anomaly_detection,</group>
   </rule>
+
+  <rule id="100012" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="detection_mode">near_real_time</field>
+    <field name="event_type">ssh_bruteforce_early_warning</field>
+    <description>Near-real-time AI: tidig SSH brute force-varning</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>ai_detection,near_real_time,authentication_failures,</group>
+  </rule>
+</group>
+
+<group name="local,correlation,">
+  <rule id="100030" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="correlation_type">multi_source_incident</field>
+    <description>Korrelationslarm: SSH-anomali och FIM-händelse i samma incidentfönster</description>
+    <mitre>
+      <id>T1110</id>
+      <id>T1565</id>
+    </mitre>
+    <group>correlation,multi_source,incident_response,</group>
+  </rule>
 </group>
 
 <group name="local,active_response,">

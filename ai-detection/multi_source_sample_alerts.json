@@ -1,0 +1,35 @@
+[
+  {
+    "timestamp": "2026-04-29T12:00:04+00:00",
+    "rule": {
+      "id": "100012",
+      "description": "Near-real-time AI SSH brute force early warning"
+    },
+    "data": {
+      "srcip": "192.0.2.44"
+    },
+    "location": "/var/log/ai-anomaly-detector.log"
+  },
+  {
+    "timestamp": "2026-04-29T12:00:10+00:00",
+    "rule": {
+      "id": "100001",
+      "description": "SSH brute force-attack detekterad"
+    },
+    "data": {
+      "srcip": "192.0.2.44"
+    },
+    "location": "/var/log/auth.log"
+  },
+  {
+    "timestamp": "2026-04-29T12:02:00+00:00",
+    "rule": {
+      "id": "550",
+      "description": "Integrity checksum changed"
+    },
+    "data": {
+      "file": "/etc/ssh/sshd_config"
+    },
+    "location": "syscheck"
+  }
+]

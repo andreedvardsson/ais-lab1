@@ -46,6 +46,8 @@ Följande scenarier testades:
 | FIM filändring | Fångades av `550` | Påverkade exporterad alertdata | FIM fungerar bäst regelbaserat |
 | Långsam brute force | Ej testad live | Ej testad live | Kandidat för längre AI-baslinje |
 | Active response | Triggades via regel-ID | Triggades via AI-regel `100010` | Playbooken dokumenterar beslut och åtgärd |
+| VG SSH replay | Traditionell regeltröskel nåddes efter 10 sekunder | Near-real-time AI triggade efter 4 sekunder | 60% snabbare i kontrollerat replay-test |
+| VG multi-source | Kräver manuell analys av separata SSH- och FIM-larm | `correlation_engine.py` skapade en samlad incident | Korrelerar auth.log, FIM och AI-larm |
 
 ## Reflektion
 Regelbaserad detektion fungerade bäst för tydliga och kända händelser som SSH
@@ -53,6 +55,24 @@ brute force och FIM. AI-detektionen fungerade som ett stöd för att hitta avvik
 tidsperioder i exporterad data, men är inte snabbare än regler i denna implementation
 eftersom analysen körs i batch. Testet visade också att ett SIEM bara kan larma på
 det som faktiskt loggas och samlas in.
+
+## VG - Near-real-time AI och multi-source-korrelation
+Den ursprungliga AI-detektionen var batchbaserad och snabbare än regler endast i
+efteranalys. För VG-spåret byggdes därför ett extra near-real-time-test:
+
+- `scripts/realtime_ai_detector.py` läser SSH-fel från `auth.log` eller replay-fil.
+- AI-varningen triggar efter 3 misslyckade SSH-försök i ett 120-sekundersfönster.
+- Traditionell regel `100001` kräver 5 misslyckade försök i samma tidsfönster.
+- Replayfilen `ai-detection/realtime_ssh_replay.log` når AI-tröskeln efter 4
+  sekunder och regeltröskeln efter 10 sekunder.
+- Förbättring: `(10 - 4) / 10 * 100 = 60%`.
+- Reglerna `100012` och `100030` verifierades både med `wazuh-logtest` och som
+  riktiga Wazuh-alerts från `/var/log/ai-anomaly-detector.log`.
+
+För korrelation byggdes `scripts/correlation_engine.py`. Den analyserar Wazuh-alerts
+och skapar en ny incident om SSH/AI och FIM sker inom samma incidentfönster.
+Exemplet `ai-detection/multi_source_sample_alerts.json` ger ett korrelerat
+`multi_source_incident` som matchar Wazuh-regel `100030`.
 
 ## Del 4 - Responsverifiering
 Den automatiserade responsen verifierades med kontrollerade JSON-events i Wazuh

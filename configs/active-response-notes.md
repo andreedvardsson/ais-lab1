@@ -43,6 +43,20 @@
 </active-response>
 
 <active-response>
+  <command>custom-block</command>
+  <location>local</location>
+  <rules_id>100012</rules_id>
+  <timeout>3600</timeout>
+</active-response>
+
+<active-response>
+  <command>custom-block</command>
+  <location>local</location>
+  <rules_id>100030</rules_id>
+  <timeout>3600</timeout>
+</active-response>
+
+<active-response>
   <command>lab1-response-playbook</command>
   <location>server</location>
   <rules_id>100001</rules_id>
@@ -67,6 +81,18 @@
 </active-response>
 
 <active-response>
+  <command>lab1-response-playbook</command>
+  <location>server</location>
+  <rules_id>100012</rules_id>
+</active-response>
+
+<active-response>
+  <command>lab1-response-playbook</command>
+  <location>server</location>
+  <rules_id>100030</rules_id>
+</active-response>
+
+<active-response>
   <command>host-deny</command>
   <location>local</location>
   <rules_id>100002</rules_id>
@@ -82,6 +108,8 @@
   fran stdin, loggar beslutet och forsoker blockera kall-IP med `iptables`.
 - `lab1-response-playbook` triggas av regel `100001`, `100002`, `100010` och
   `100011` och dokumenterar stegen detektera, analysera, agera och rapportera.
+- VG-tilläggen `100012` och `100030` triggar också playbooken och `custom-block`
+  för tidig AI-varning respektive multi-source-korrelation.
 - Regel `100002` triggar dessutom `host-deny` i 30 minuter eftersom den beskriver
   en lyckad SSH-inloggning efter tidigare brute force-forsok.
 
