@@ -1,9 +1,43 @@
 <!-- Del 4: Wazuh manager active response additions -->
 
+<active-response>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <rules_id>100001</rules_id>
+  <timeout>600</timeout>
+</active-response>
+
+<active-response>
+  <command>firewall-drop</command>
+  <location>local</location>
+  <level>12</level>
+  <timeout>1800</timeout>
+</active-response>
+
 <command>
   <name>lab1-response-playbook</name>
   <executable>response_playbook.py</executable>
 </command>
+
+<command>
+  <name>custom-block</name>
+  <executable>custom-block.sh</executable>
+  <timeout_allowed>yes</timeout_allowed>
+</command>
+
+<active-response>
+  <command>custom-block</command>
+  <location>local</location>
+  <rules_id>100001</rules_id>
+  <timeout>3600</timeout>
+</active-response>
+
+<active-response>
+  <command>custom-block</command>
+  <location>local</location>
+  <rules_id>100010</rules_id>
+  <timeout>3600</timeout>
+</active-response>
 
 <active-response>
   <command>lab1-response-playbook</command>

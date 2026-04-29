@@ -12,7 +12,7 @@ def build_log_entry(alert: dict) -> dict:
     details = alert.get("details", {})
     severity = alert.get("severity", "unknown")
     event_count = details.get("event_count", 0)
-    return {
+    entry = {
         "ai_detector": True,
         "severity": severity,
         "event_count": event_count,
@@ -21,6 +21,10 @@ def build_log_entry(alert: dict) -> dict:
         "source_timestamp": alert.get("timestamp"),
         "message": f"AI anomaly detection: {severity} - {event_count} events",
     }
+    src_ip = details.get("src_ip") or details.get("srcip") or details.get("source_ip")
+    if src_ip:
+        entry["srcip"] = src_ip
+    return entry
 
 
 def parse_args() -> argparse.Namespace:

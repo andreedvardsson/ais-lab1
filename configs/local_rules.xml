@@ -48,3 +48,14 @@
     <group>ai_detection,anomaly_detection,</group>
   </rule>
 </group>
+
+<group name="local,active_response,">
+  <rule id="100020" level="8">
+    <program_name>lab1-response-playbook</program_name>
+    <description>Lab 1 active response playbook kördes</description>
+    <mitre>
+      <id>T1531</id>
+    </mitre>
+    <group>active_response,incident_response,</group>
+  </rule>
+</group>

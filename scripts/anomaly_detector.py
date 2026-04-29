@@ -15,6 +15,14 @@ from sklearn.preprocessing import StandardScaler
 warnings.filterwarnings("ignore")
 
 
+def most_common_value(series: pd.Series) -> str:
+    values = series.dropna()
+    values = values[values.astype(str) != "unknown"]
+    if values.empty:
+        return "unknown"
+    return str(values.mode().iloc[0])
+
+
 def load_alerts(filepath: Path) -> pd.DataFrame:
     """Load Wazuh OpenSearch export and normalize alert fields."""
     with filepath.open(encoding="utf-8") as f:
@@ -72,10 +80,21 @@ def extract_features(df: pd.DataFrame, window: str = "1h") -> pd.DataFrame:
             avg_severity=("rule_level", "mean"),
             max_severity=("rule_level", "max"),
             unique_ips=("src_ip", "nunique"),
+            top_src_ip=("src_ip", most_common_value),
             unique_ports=("dst_port", "nunique"),
         )
-        .fillna(0)
     )
+
+    numeric_cols = [
+        "event_count",
+        "unique_rules",
+        "avg_severity",
+        "max_severity",
+        "unique_ips",
+        "unique_ports",
+    ]
+    features[numeric_cols] = features[numeric_cols].fillna(0)
+    features["top_src_ip"] = features["top_src_ip"].fillna("unknown")
 
     features["hour"] = features.index.hour
     features["is_night"] = features["hour"].apply(lambda h: 1 if h < 6 or h > 22 else 0)

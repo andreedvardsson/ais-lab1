@@ -28,12 +28,24 @@ Detta repo innehåller min lösning för individuell labb 1 i kursen Nätverks-,
 - Python: virtualenv i `~/ais-2026/venv`
 - Wazuh-version: `4.9.0`
 
+Versionsnot: labbinstruktionen använder Wazuh `4.14.4`, men denna miljö kördes
+med en befintlig lokal Wazuh `4.9.0`-stack. Active response-delen använder ändå
+Wazuh 4.x-formatet där larmdata skickas som JSON på stdin.
+
 ## Repostruktur
 - `docker-compose.yml` - lokal compose-fil eller anteckningar kring Wazuh-stack
 - `configs/` - regler, Wazuh-konfiguration och övriga lokala filer
 - `scripts/` - Python-skript för anomalidetektering och incidentrespons
 - `screenshots/` - bilder för dashboard och verifiering
 - `docs/` - arkitekturdokumentation och anteckningar
+- `requirements.txt` - Python-beroenden för AI- och responsdelarna
+
+## Python-miljö
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+```
 
 ## Status
 - Steg 1-5: klara
@@ -67,13 +79,20 @@ Enklare förklarat:
 - Wazuh Manager, Indexer och Dashboard startades med Docker Compose
 - Dashboard verifierades via `https://localhost`
 
-### Steg 3 - Agent och loggflöde
+### Steg 3 - Installera och registrera Wazuh-agent
 - Wazuh-agent installerades på Ubuntu/WSL
-- Agenten kopplades mot `127.0.0.1` eftersom Wazuh-stacken kör i Docker på samma maskin
+- Agenten kopplades mot `127.0.0.1` eftersom port-forwarding fungerade i denna
+  lokala Docker Desktop/WSL2-miljö
 - Agenten enrollades mot managern
-- Agenten `DESKTOP-E9LRN60` verifierades som `active`
 
-### Steg 4 - Standardregler och larm
+### Steg 4 - Verifiera agentanslutning och loggflöde
+- Agenten `DESKTOP-E9LRN60` verifierades som `active`
+- Loggflödet kontrollerades via Wazuh Dashboard, `agent_control` och
+  `alerts.json`
+- Hela kedjan agent, manager, indexer och dashboard verifierades innan egna
+  regler lades till
+
+### Steg 5 - Utforska standardregler och larm
 - Tillgängliga regelgrupper listades i `/var/ossec/ruleset/rules/`
 - SSH-regler undersöktes i `0095-sshd_rules.xml`
 - Aktiva larm kontrollerades i `alerts.json`
@@ -87,7 +106,7 @@ Fem standardregler som dokumenterades:
 - `5704` - Detekterar timeout före autentisering i SSH. Kan indikera avbrutna inloggningsförsök eller scanning.
 - `5705` - Utlöses när många `5704`-händelser sker inom ett tidsfönster. Tyder på möjlig scan eller brute force-attack mot SSH.
 
-### Steg 5 - Sammanfattning av grundmiljön
+### Sammanfattning av Del 1
 - Wazuh Manager, Indexer och Dashboard fungerar tillsammans
 - Agenten skickar data till managern
 - Hela övervakningskedjan verifierades innan arbetet med egna regler påbörjades
@@ -227,13 +246,21 @@ Active response utökades med en egen Wazuh 4.x-kompatibel playbook:
 som JSON från stdin.
 
 Responsåtgärder:
-- Regel `100001` triggar `firewall-drop` i 10 minuter och playbook-loggning.
+- Regel `100001` triggar `firewall-drop` i 10 minuter, `custom-block` i 60
+  minuter och playbook-loggning.
 - Regel `100002` triggar blockering/escalation i 30 minuter och `host-deny`.
-- Regel `100010` triggar kritisk AI-incident med krav på mänsklig granskning.
+- Regel `100010` triggar `custom-block` och kritisk AI-incident med krav på
+  mänsklig granskning.
 - Regel `100011` triggar hög AI-undersökning och rapportering.
+- Regel `100020` gör playbook-loggen sökbar som alert i Wazuh Dashboard.
 
 Konfigurationen dokumenteras i `configs/manager-active-response-snippet.xml` och
-`configs/active-response-notes.md`.
+`configs/active-response-notes.md`. Det egna blockeringsskriptet finns i
+`scripts/custom-block.sh` och läser Wazuh 4.x-JSON från stdin.
+
+Vid deployment i Wazuh Manager ska `scripts/custom-block.sh` och
+`scripts/response_playbook.py` kopieras till `/var/ossec/active-response/bin/`
+och få körbara rättigheter med `chmod 750` samt ägarskap `root:wazuh`.
 
 ### Steg 17 - Automatiserad responsplaybook
 Responsplaybooken implementerar fyra steg:
@@ -249,8 +276,11 @@ Skriptet skriver strukturerade incidentrapporter till
 `/var/ossec/logs/lab1-response-playbook.jsonl`.
 
 ### Steg 18 - Test av hela pipeline
-Playbooken testades med simulerade Wazuh 4.x active response-events för både
-regelbaserad detektion och AI-detektion.
+Pipeline verifierades i två delar. Detektion, export, AI-analys och återinmatning
+av AI-larm testades med riktiga Wazuh-alerts från labbmiljön. Active response
+verifierades med simulerade Wazuh 4.x active response-events för både
+regelbaserad detektion och AI-detektion, eftersom Wazuh Manager kör i container
+och faktisk host-blockering med `iptables` påverkas av WSL2/Docker-nätverket.
 
 Verifierade resultat:
 - Regel `100001` gav åtgärden `block_source_ip_with_firewall_drop`.

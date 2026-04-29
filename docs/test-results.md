@@ -34,6 +34,9 @@ Följande scenarier testades:
 - Regel `100010` mappades till kritisk AI-incident och krav på mänsklig granskning.
 - Playbooken skrev rapporter till `lab1-response-playbook.jsonl` och
   `active-responses.log`.
+- `custom-block.sh` verifierades i dry-run-läge med Wazuh 4.x JSON-format.
+- Full host-blockering med `iptables` verifierades inte live eftersom Wazuh
+  Manager kör i Docker/WSL2 och blockering då sker i containerns nätverkskontext.
 
 ## Jämförelse
 | Test | Regelbaserat | AI-stött | Kommentar |
@@ -55,9 +58,12 @@ det som faktiskt loggas och samlas in.
 Den automatiserade responsen verifierades med kontrollerade JSON-events i Wazuh
 4.x-format. Testet bekräftade att skriptet kan användas av Wazuh active response
 utan positionsargument och att det skapar en spårbar incidentrapport.
+Detektion, AI-analys och återinmatning till Wazuh testades med riktiga labblarm,
+medan själva active response-körningen isolerades till simulerade payloads.
 
 Exempel på verifierad respons:
 - `100001` -> `block_source_ip_with_firewall_drop`, timeout 600 sekunder
 - `100002` -> `block_source_ip_and_escalate_incident`, timeout 1800 sekunder
 - `100010` -> `create_critical_ai_incident`, human review krävs
 - `100011` -> `create_high_ai_investigation`
+- `custom-block.sh` -> skriver block-/unblock-beslut och kan blockera via `iptables`

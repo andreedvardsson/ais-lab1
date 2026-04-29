@@ -12,6 +12,10 @@ Forest och skriver prioriterade AI-larm tillbaka till en loggfil som Wazuh-agent
 övervakar. Del 4 kompletterar flödet med Wazuh active response och en egen
 responsplaybook som skriver incidentrapporter.
 
+Versionsnot: kursinstruktionen visar Wazuh `4.14.4`, medan denna labbmiljö kördes
+med Wazuh `4.9.0`. Active response-skripten är ändå byggda för Wazuh 4.x-formatet
+där manager skickar larmdata som JSON på stdin.
+
 ## Nätverksdiagram
 ```text
 Ubuntu/WSL2 host
@@ -75,6 +79,7 @@ Källa -> Agent -> Manager -> Indexer -> Dashboard
 | 100003 | Egen | Lyckad SSH-inloggning från extern IP, platsmarkör utan GeoIP | T1078 |
 | 100010 | Egen | Kritisk AI-anomali från `/var/log/ai-anomaly-detector.log` | TA0009 |
 | 100011 | Egen | Hög AI-anomali från `/var/log/ai-anomaly-detector.log` | TA0009 |
+| 100020 | Egen | Active response-playbook kördes och skrev loggrad | T1531 |
 
 ## Incidentrespons
 Active response är konfigurerad med `firewall-drop` för regel `100001` och för
@@ -86,7 +91,9 @@ nätverksbehörigheter eftersom Wazuh Manager kör i container.
 | Trigger | Automatiserad åtgärd | Timeout | Syfte |
 |---------|----------------------|---------|-------|
 | Regel `100001` | `firewall-drop` + `lab1-response-playbook` | 600 sekunder | Blockera tydlig SSH brute force och dokumentera händelsen |
+| Regel `100001` | `custom-block` | 3600 sekunder | Eget active response-skript som loggar och blockerar käll-IP |
 | Regel `100002` | `firewall-drop`, `host-deny` + playbook | 1800 sekunder | Eskalera möjlig kompromiss efter lyckad inloggning |
+| Regel `100010` | `custom-block` | 3600 sekunder | Automatisk blockering vid kritisk AI-anomali med käll-IP |
 | Regel `100010` | `lab1-response-playbook` | Ingen block-timeout | Skapa kritisk AI-incident och kräva manuell granskning |
 | Regel `100011` | `lab1-response-playbook` | Ingen block-timeout | Skapa AI-undersökning för hög anomali |
 | Nivå `12+` | `firewall-drop` | 1800 sekunder | Generisk containment för kritiska larm med käll-IP |
@@ -97,3 +104,5 @@ nätverksbehörigheter eftersom Wazuh Manager kör i container.
 - Active response är konfigurerad och dokumenterad, men faktisk blockering i
   WSL/Docker-miljön kan kräva extra nätverksbehörigheter.
 - Vissa AI-larm saknar käll-IP och kan därför bara rapporteras, inte blockeras.
+- Full host-blockering verifierades inte live; responslogiken verifierades med
+  kontrollerade Wazuh 4.x active response-payloads.

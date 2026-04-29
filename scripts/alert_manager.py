@@ -45,6 +45,15 @@ def create_alert(timestamp, severity: str, details: dict) -> dict:
     }
 
 
+def optional_source_ip(row: pd.Series) -> str | None:
+    if "top_src_ip" not in row:
+        return None
+    value = row["top_src_ip"]
+    if pd.isna(value) or str(value) == "unknown":
+        return None
+    return str(value)
+
+
 def write_alerts_to_file(alerts: list[dict], filepath: Path) -> None:
     """Write generated alerts to JSON."""
     filepath.write_text(json.dumps(alerts, indent=2, default=str), encoding="utf-8")
@@ -61,16 +70,21 @@ def process_anomaly_results(csv_path: Path) -> list[dict]:
         if not severity:
             continue
 
+        details = {
+            "event_count": int(row["event_count"]),
+            "avg_severity": round(row["avg_severity"], 2),
+            "unique_ips": int(row["unique_ips"]),
+            "anomaly_score": round(row["anomaly_score"], 4),
+            "zscore": round(row["event_count_zscore"], 2),
+        }
+        src_ip = optional_source_ip(row)
+        if src_ip:
+            details["src_ip"] = src_ip
+
         alert = create_alert(
             idx,
             severity,
-            {
-                "event_count": int(row["event_count"]),
-                "avg_severity": round(row["avg_severity"], 2),
-                "unique_ips": int(row["unique_ips"]),
-                "anomaly_score": round(row["anomaly_score"], 4),
-                "zscore": round(row["event_count_zscore"], 2),
-            },
+            details,
         )
         alerts.append(alert)
         logger.warning(
