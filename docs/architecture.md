@@ -9,7 +9,8 @@ visualisering och hotjakt.
 
 Python-delen exporterar alerts från Wazuh Indexer, analyserar dem med Isolation
 Forest och skriver prioriterade AI-larm tillbaka till en loggfil som Wazuh-agenten
-övervakar.
+övervakar. Del 4 kompletterar flödet med Wazuh active response och en egen
+responsplaybook som skriver incidentrapporter.
 
 ## Nätverksdiagram
 ```text
@@ -34,6 +35,10 @@ AI-flöde:
 Wazuh Indexer -> baseline_alerts.json -> anomaly_detector.py
               -> alert_manager.py -> active_alerts.json
               -> /var/log/ai-anomaly-detector.log -> Wazuh Agent
+
+Responsflöde:
+Wazuh Alert -> Active Response -> response_playbook.py
+            -> lab1-response-playbook.jsonl -> active-responses.log
 ```
 
 ## Dataflöde
@@ -45,6 +50,9 @@ Källa -> Agent -> Manager -> Indexer -> Dashboard
                        |
                        v
          AI-larm -> Agent -> Manager -> Dashboard
+                       |
+                       v
+              Active Response -> Rapport/Blockering
 ```
 
 ## Komponenter
@@ -57,16 +65,16 @@ Källa -> Agent -> Manager -> Indexer -> Dashboard
 | AI-modul | Egna Python-skript | Anomalidetektering och AI-larm | - |
 
 ## Detektionsregler
-| Regel-ID | Typ | Syfte |
-|----------|-----|-------|
-| 5700-5705 | Standard | SSH-gruppering, scanning och timeout-relaterade SSH-händelser |
-| 5760 | Standard | Misslyckad SSH-autentisering i denna Ubuntu/WSL-miljö |
-| 550 | Standard | FIM: ändrad fil/checksumma |
-| 100001 | Egen | SSH brute force efter 5 misslyckade försök inom 120 sekunder |
-| 100002 | Egen | Lyckad SSH-inloggning efter tidigare brute force |
-| 100003 | Egen | Lyckad SSH-inloggning från extern IP, platsmarkör utan GeoIP |
-| 100010 | Egen | Kritisk AI-anomali från `/var/log/ai-anomaly-detector.log` |
-| 100011 | Egen | Hög AI-anomali från `/var/log/ai-anomaly-detector.log` |
+| Regel-ID | Typ | Syfte | MITRE |
+|----------|-----|-------|-------|
+| 5700-5705 | Standard | SSH-gruppering, scanning och timeout-relaterade SSH-händelser | T1021.004 |
+| 5760 | Standard | Misslyckad SSH-autentisering i denna Ubuntu/WSL-miljö | T1110 |
+| 550 | Standard | FIM: ändrad fil/checksumma | T1565 |
+| 100001 | Egen | SSH brute force efter 5 misslyckade försök inom 120 sekunder | T1110 |
+| 100002 | Egen | Lyckad SSH-inloggning efter tidigare brute force | T1110 |
+| 100003 | Egen | Lyckad SSH-inloggning från extern IP, platsmarkör utan GeoIP | T1078 |
+| 100010 | Egen | Kritisk AI-anomali från `/var/log/ai-anomaly-detector.log` | TA0009 |
+| 100011 | Egen | Hög AI-anomali från `/var/log/ai-anomaly-detector.log` | TA0009 |
 
 ## Incidentrespons
 Active response är konfigurerad med `firewall-drop` för regel `100001` och för
@@ -74,10 +82,18 @@ alerts med nivå 12 eller högre. I denna Docker/WSL-miljö är konfigurationen
 dokumenterad och laddad i Wazuh, men faktisk host-blockering kan kräva extra
 nätverksbehörigheter eftersom Wazuh Manager kör i container.
 
+## Responsåtgärder
+| Trigger | Automatiserad åtgärd | Timeout | Syfte |
+|---------|----------------------|---------|-------|
+| Regel `100001` | `firewall-drop` + `lab1-response-playbook` | 600 sekunder | Blockera tydlig SSH brute force och dokumentera händelsen |
+| Regel `100002` | `firewall-drop`, `host-deny` + playbook | 1800 sekunder | Eskalera möjlig kompromiss efter lyckad inloggning |
+| Regel `100010` | `lab1-response-playbook` | Ingen block-timeout | Skapa kritisk AI-incident och kräva manuell granskning |
+| Regel `100011` | `lab1-response-playbook` | Ingen block-timeout | Skapa AI-undersökning för hög anomali |
+| Nivå `12+` | `firewall-drop` | 1800 sekunder | Generisk containment för kritiska larm med käll-IP |
+
 ## Begränsningar
 - Nmap gav inget tydligt larm eftersom labben saknar IDS- eller brandväggsloggar.
 - AI-detektionen körs som batchanalys, inte realtid.
 - Active response är konfigurerad och dokumenterad, men faktisk blockering i
   WSL/Docker-miljön kan kräva extra nätverksbehörigheter.
-- Del 4 med utökade active response-regler, responsplaybook, helhetstest och
-  komplett övervakningsarkitektur ska göras senare.
+- Vissa AI-larm saknar käll-IP och kan därför bara rapporteras, inte blockeras.

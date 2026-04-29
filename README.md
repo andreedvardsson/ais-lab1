@@ -19,9 +19,8 @@ Detta repo innehåller min lösning för individuell labb 1 i kursen Nätverks-,
   indexer och dashboard.
 - `LM6` - Hotjakt med AI-stöd visas genom export av Wazuh-alerts, Isolation
   Forest-baserad anomalidetektering och prioriterade AI-larm.
-- `LM10` - Automatiserad incidentrespons är påbörjad genom Wazuh active response
-  med `firewall-drop`. Den kompletta responsplaybooken och helhetstestet hör
-  till Del 4 / Steg 16-19.
+- `LM10` - Automatiserad incidentrespons visas genom Wazuh active response,
+  `firewall-drop`, `host-deny` och den egna responsplaybooken.
 
 ## Miljö
 - Plattform: WSL2 / Ubuntu 24.04.4 LTS
@@ -41,7 +40,7 @@ Detta repo innehåller min lösning för individuell labb 1 i kursen Nätverks-,
 - Steg 6-9: klara
 - Steg 10: testad och dokumenterad
 - Steg 11-15: klara och verifierade
-- Del 4 / Steg 16-19: ska göras senare
+- Del 4 / Steg 16-19: klara och verifierade
 
 ## Flöde
 Labben bygger på följande övervakningskedja:
@@ -220,6 +219,50 @@ Slutsats:
 Regelbaserad detektion var snabbast för kända beteenden som SSH brute force och FIM.
 AI-detektionen var bättre som stöd för att hitta avvikande tidsperioder i efterhand,
 särskilt perioder med ovanligt hög eventvolym.
+
+### Steg 16 - Utökad active response
+Active response utökades med en egen Wazuh 4.x-kompatibel playbook:
+`scripts/response_playbook.py`. Skriptet registreras som
+`lab1-response-playbook` i managerns `ossec.conf` och läser active response-data
+som JSON från stdin.
+
+Responsåtgärder:
+- Regel `100001` triggar `firewall-drop` i 10 minuter och playbook-loggning.
+- Regel `100002` triggar blockering/escalation i 30 minuter och `host-deny`.
+- Regel `100010` triggar kritisk AI-incident med krav på mänsklig granskning.
+- Regel `100011` triggar hög AI-undersökning och rapportering.
+
+Konfigurationen dokumenteras i `configs/manager-active-response-snippet.xml` och
+`configs/active-response-notes.md`.
+
+### Steg 17 - Automatiserad responsplaybook
+Responsplaybooken implementerar fyra steg:
+
+| Steg | Vad playbooken gör |
+|------|--------------------|
+| Detektera | Läser regel-ID, nivå, beskrivning och MITRE-data från Wazuh-alerten |
+| Analysera | Extraherar agent, käll-IP och larmtyp |
+| Agera | Väljer åtgärd baserat på regel-ID och severity |
+| Rapportera | Skriver JSONL-rapport och rad i `active-responses.log` |
+
+Skriptet skriver strukturerade incidentrapporter till
+`/var/ossec/logs/lab1-response-playbook.jsonl`.
+
+### Steg 18 - Test av hela pipeline
+Playbooken testades med simulerade Wazuh 4.x active response-events för både
+regelbaserad detektion och AI-detektion.
+
+Verifierade resultat:
+- Regel `100001` gav åtgärden `block_source_ip_with_firewall_drop`.
+- Regel `100010` gav åtgärden `create_critical_ai_incident`.
+- Skriptet skrev både JSONL-rapport och sammanfattning i active response-loggen.
+- Playbooken verifierades med Wazuh 4.x-formatet där larmdata skickas som JSON
+  på stdin.
+
+### Steg 19 - Komplett övervakningsarkitektur
+Den kompletta arkitekturen finns i `docs/architecture.md` och innehåller:
+nätverksdiagram, dataflöde, komponentbeskrivning, detektionsregler med MITRE,
+och en tabell över automatiserade responsåtgärder.
 
 ## Inlämningsunderlag
 - GitHub-repo
