@@ -262,6 +262,8 @@ Vid deployment i Wazuh Manager ska `scripts/custom-block.sh` och
 `scripts/response_playbook.py` kopieras till `/var/ossec/active-response/bin/`
 och få körbara rättigheter med `chmod 750` samt ägarskap `root:wazuh`.
 
+![Egna Wazuh-regler för AI-detektion och active response](screenshots/wazuh-custom-rules-ai-active-response.png)
+
 ### Steg 17 - Automatiserad responsplaybook
 Responsplaybooken implementerar fyra steg:
 
